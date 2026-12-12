@@ -1,10 +1,17 @@
-# DECO Distribuidora: projeto de Analytics Engineering de ponta a ponta
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/DECO_horizontal_assinatura_negativo.svg">
+    <img src="docs/assets/DECO_horizontal_assinatura_negativo.svg" alt="DECO: Materiais de Construção e Decoração" width="420">
+  </picture>
+</p>
 
-> **Aviso:** a DECO Distribuidora é uma empresa **fictícia**. Todos os dados deste repositório (empresas, pessoas, CNPJs, e-mails, telefones, contratos e valores) são **sintéticos** e não representam nenhuma organização ou pessoa real. Os domínios de e-mail usam o sufixo reservado `.example`.
+# DECO: projeto de Analytics Engineering de ponta a ponta
+
+> **Aviso:** a DECO é uma empresa **fictícia**. Todos os dados deste repositório (empresas, pessoas, CNPJs, e-mails, telefones, contratos e valores) são **sintéticos** e não representam nenhuma organização ou pessoa real. Os domínios de e-mail usam o sufixo reservado `.example`.
 
 ## A empresa
 
-A **DECO Distribuidora de Acabamentos** é uma das maiores distribuidoras de **decoração e materiais de construção** do Brasil. Ela abastece o varejo do setor (home centers, depósitos de materiais de construção, lojas de acabamento e redes de lojas) em todas as regiões do país.
+A **DECO Materiais de Construção e Decoração** é uma das maiores distribuidoras de **materiais de construção e decoração** do Brasil: atua *da fundação ao acabamento*. Ela abastece o varejo do setor (home centers, depósitos de materiais de construção, lojas de acabamento e redes de lojas) em todas as regiões do país.
 
 O portfólio é formado por **marcas próprias**, organizadas em três categorias e doze linhas de produto:
 
@@ -164,7 +171,7 @@ flowchart LR
 | **Intermediate** | `intermediate` | Integração entre sistemas: resolução de identidade de clientes, unificação de pedidos dos dois ERPs, ligação pedido ↔ contrato ↔ entrega ↔ ticket |
 | **Marts** | `marts` | Modelo dimensional para consumo: dimensões (`dim_cliente`, `dim_produto`, `dim_vendedor`, `dim_data`) e fatos (`fct_contratos`, `fct_pedidos`, `fct_itens_pedido`, `fct_entregas`, `fct_tickets`) |
 
-### Roadmap sugerido
+### Roadmap
 
 O plano de construção, com o progresso de cada etapa, está em [ROADMAP.md](ROADMAP.md).
 
