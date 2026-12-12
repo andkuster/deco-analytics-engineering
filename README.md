@@ -5,8 +5,6 @@
   </picture>
 </p>
 
-<p align="center"><em>Da fundação ao acabamento.</em></p>
-
 # DECO: projeto de Analytics Engineering de ponta a ponta
 
 > **Aviso:** a DECO é uma empresa **fictícia**. Todos os dados deste repositório (empresas, pessoas, CNPJs, e-mails, telefones, contratos e valores) são **sintéticos** e não representam nenhuma organização ou pessoa real. Os domínios de e-mail usam o sufixo reservado `.example`.
