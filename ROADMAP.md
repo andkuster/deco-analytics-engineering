@@ -28,7 +28,7 @@ Recursos recomendados: 4 GB de RAM livres para o Docker (exigência do Airflow) 
 ## Fase 0: fundação
 - [x] **DECO-001**: preparar o ambiente (WSL 2, Docker Desktop, `psql`)
 - [x] **DECO-002**: repositório, `.gitignore` e roadmap
-- [ ] **DECO-003**: identidade visual e nome da empresa no README
+- [x] **DECO-003**: identidade visual e nome da empresa no README
 
 ## Fase 1: Postgres no Docker
 - [ ] **DECO-004**: `docker-compose` com Postgres na porta 5433 e os bancos `deco_prod` e `deco_dw` · ADR-001
