@@ -1,0 +1,35 @@
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Airflow
+airflow.db
+airflow-webserver.pid
+standalone_admin_password.txt
+
+# Bancos locais
+*.duckdb
+*.duckdb.wal
+/pgdata/
+
+# Sistema operacional e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+
+# Dados de origem (não versionados por enquanto, ver README)
+/data/*.csv
