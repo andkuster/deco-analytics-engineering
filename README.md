@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/DECO_horizontal_assinatura_negativo.svg">
-    <img src="docs/assets/DECO_horizontal_assinatura_principal.svg" alt="DECO: Materiais de Construção e Decoração" width="420">
+    <img src="docs/assets/DECO_horizontal_assinatura_negativo.svg" alt="DECO: Materiais de Construção e Decoração" width="420">
   </picture>
 </p>
 
