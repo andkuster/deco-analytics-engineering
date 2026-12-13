@@ -181,7 +181,12 @@ O plano de construção, com o progresso de cada etapa, está em [ROADMAP.md](RO
 deco-analytics-engineering/
 ├── data/                    # CSVs dos sistemas de origem (inicialmente no git ignore)
 ├── docs/                    # dicionário de dados, desafios, decisões de modelagem
+│   └── adr/                 # registros de decisões de arquitetura (ADRs)
+├── docker/
+│   └── postgres/
+│       └── init/            # scripts executados na primeira subida do banco
 ├── load-postgres.sql        # cria e popula o banco de produção simulado
+├── .env.example             # modelo das variáveis de ambiente (copiar para .env)
 ├── docker-compose.yml
 ├── airflow/
 │   └── dags/
@@ -199,15 +204,44 @@ deco-analytics-engineering/
 
 ## Como começar
 
-Pré-requisito: PostgreSQL 14+ com o cliente `psql` (local ou via Docker).
+### Pré-requisitos
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (no Windows, com WSL 2)
+- Cliente `psql` (vem com a instalação do PostgreSQL)
+
+### 1. Subir o ambiente
 
 ```bash
-# 1. criar o banco que simula os sistemas de produção
-createdb -h localhost -U postgres deco_prod
+# criar o seu arquivo de variáveis a partir do modelo
+# (depois, abra o .env e troque a senha)
+cp .env.example .env
 
-# 2. criar os schemas e tabelas e importar os CSVs (rodar na raiz do repositório)
-psql -h localhost -U postgres -d deco_prod -f load-postgres.sql
+# subir o Postgres em segundo plano (porta 5433)
+docker compose up -d
+
+# aguardar até o STATUS aparecer como "healthy"
+docker compose ps
+
+# conferir se os bancos deco_prod e deco_dw foram criados
+psql -h localhost -p 5433 -U deco -l
 ```
+
+Na primeira subida, o script em `docker/postgres/init/` cria dois bancos: `deco_prod`, que simula os sistemas de origem, e `deco_dw`, o data warehouse. O motivo de serem dois bancos, e não dois schemas, está no [ADR-001](docs/adr/0001-dois-bancos-em-um-postgres.md).
+
+O container usa a porta **5433** para não conflitar com um PostgreSQL que já esteja instalado na máquina (porta padrão 5432).
+
+Para parar e retomar o ambiente:
+
+```bash
+docker compose down     # remove o container; os dados continuam no volume
+docker compose up -d    # sobe de novo, com os dados preservados
+```
+
+> ⚠️ `docker compose down -v` **apaga o volume e todos os dados**. Na próxima subida, o banco é recriado do zero.
+
+### 2. Carregar os dados de origem
+
+> 🚧 Em construção (DECO-005, ver [ROADMAP.md](ROADMAP.md)): carga dos CSVs no `deco_prod` com o `load-postgres.sql`.
 
 O script recria os cinco schemas (`crm`, `erp_a`, `erp_b`, `fin`, `support`), carrega as 20 tabelas e, no final, imprime a contagem de linhas de cada uma para conferência. As colunas mantêm o padrão de nomes de cada sistema de origem: as colunas em CamelCase (CRM e ERP A) precisam de aspas duplas nas consultas, por exemplo `SELECT "DocEntry", "CardCode" FROM erp_a.sales_order;`.
 
