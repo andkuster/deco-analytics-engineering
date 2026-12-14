@@ -237,13 +237,19 @@ docker compose down     # remove o container; os dados continuam no volume
 docker compose up -d    # sobe de novo, com os dados preservados
 ```
 
-> ⚠️ `docker compose down -v` **apaga o volume e todos os dados**. Na próxima subida, o banco é recriado do zero.
-
 ### 2. Carregar os dados de origem
 
-> 🚧 Em construção (DECO-005, ver [ROADMAP.md](ROADMAP.md)): carga dos CSVs no `deco_prod` com o `load-postgres.sql`.
+> ℹ️ Os CSVs dos sistemas de origem ainda **não estão publicados** neste repositório (mas podem ser solicitados em caso de forks). Os passos abaixo documentam a carga para quando os dados estiverem disponíveis.
+
+Com o ambiente no ar e os CSVs em `data/`, rode a partir da raiz do repositório:
+
+```bash
+psql -h localhost -p 5433 -U deco -d deco_prod -f load-postgres.sql
+```
 
 O script recria os cinco schemas (`crm`, `erp_a`, `erp_b`, `fin`, `support`), carrega as 20 tabelas e, no final, imprime a contagem de linhas de cada uma para conferência. As colunas mantêm o padrão de nomes de cada sistema de origem: as colunas em CamelCase (CRM e ERP A) precisam de aspas duplas nas consultas, por exemplo `SELECT "DocEntry", "CardCode" FROM erp_a.sales_order;`.
+
+O script é idempotente: pode ser executado de novo a qualquer momento e o resultado é sempre o mesmo.
 
 ## Documentação
 
