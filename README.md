@@ -236,6 +236,7 @@ Para parar e retomar o ambiente:
 docker compose down     # remove o container; os dados continuam no volume
 docker compose up -d    # sobe de novo, com os dados preservados
 ```
+
 ### 2. Carregar os dados de origem
 
 > ℹ️ Os CSVs dos sistemas de origem ainda **não estão publicados** neste repositório (mas podem ser solicitados em caso de forks). Os passos abaixo documentam a carga para quando os dados estiverem disponíveis.
