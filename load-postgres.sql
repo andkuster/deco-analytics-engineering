@@ -3,20 +3,22 @@
 -- Cria um schema por sistema de origem, as tabelas e importa os CSVs de data/.
 --
 -- Uso (executar a partir da raiz do repositorio, onde fica a pasta data/):
---   createdb -h localhost -U postgres deco_prod
---   psql -h localhost -U postgres -d deco_prod -f load-postgres.sql
+--   1. subir o container:    docker compose up -d
+--      (o banco deco_prod é criado automaticamente na primeira subida)
+--   2. rodar a carga:        psql -h localhost -p 5433 -U deco -d deco_prod -f load-postgres.sql
+--      (usuario e senha definidos no .env; porta 5433 = container)
 --
 -- Com Docker (pasta montada em /deco no container):
 --   docker exec -w /deco <container> psql -U postgres -d deco_prod -f load-postgres.sql
 --
 -- Observacoes:
---   * O script e idempotente: recria os schemas a cada execucao (DROP ... CASCADE).
+--   * O script é idempotente: recria os schemas a cada execucao (DROP ... CASCADE).
 --   * Os nomes de colunas preservam o padrao de cada sistema de origem
 --     (CamelCase no CRM/ERP A, snake_case no ERP B/financeiro/atendimento),
 --     por isso as colunas CamelCase precisam de aspas duplas nas consultas.
---   * Apenas chaves primarias sao declaradas. Nao ha foreign keys: assim como
---     em muitos sistemas legados, a integridade referencial nao e garantida.
---   * \copy e um comando do psql (le o arquivo do lado do cliente).
+--   * Apenas chaves primarias sao declaradas. Não há foreign keys: assim como
+--     em muitos sistemas legados, a integridade referencial não é garantida.
+--   * \copy é um comando do psql (le o arquivo do lado do cliente).
 -- =============================================================================
 
 \set ON_ERROR_STOP on
