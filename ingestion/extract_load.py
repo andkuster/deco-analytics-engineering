@@ -110,6 +110,8 @@ def main() -> None:
         dst.execute("CREATE SCHEMA IF NOT EXISTS raw")
 
         tables = list_tables(src)
+        if not tables:
+            raise RuntimeError(f"Nenhuma tabela encontrada em {SOURCE_DB} nos schemas {SOURCE_SCHEMAS}")
         total = 0
         for schema, table in tables:
             columns = list_columns(src, schema, table)
