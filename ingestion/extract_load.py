@@ -6,6 +6,7 @@ Uso, a partir da raiz do repositório e com o venv ativo:
 """
 
 import os
+import time
 
 import psycopg
 from dotenv import load_dotenv
@@ -71,6 +72,11 @@ def recreate_raw_table(
     return target
 
 
+def count_rows(conn: psycopg.Connection, table: sql.Identifier) -> int:
+    """Conta as linhas de uma tabela."""
+    return conn.execute(sql.SQL("SELECT count(*) FROM {}").format(table)).fetchone()[0]
+
+
 def copy_table(
     src: psycopg.Connection,
     dst: psycopg.Connection,
@@ -89,21 +95,37 @@ def copy_table(
             for chunk in reader:
                 writer.write(chunk)
 
-    return dst.execute(sql.SQL("SELECT count(*) FROM {}").format(target)).fetchone()[0]
+    return count_rows(dst, target)
 
 
 def main() -> None:
     load_dotenv()
+    start = time.perf_counter()
 
     with connect(SOURCE_DB) as src, connect(TARGET_DB) as dst:
+        # A origem só é lida, e sempre a partir da mesma "foto" dos dados.
+        src.read_only = True
+        src.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
+
         dst.execute("CREATE SCHEMA IF NOT EXISTS raw")
 
-        # Etapa 3: uma tabela só. Na etapa 4 vira um loop pelas 20.
-        schema, table = "crm", "account"
-        columns = list_columns(src, schema, table)
-        target = recreate_raw_table(dst, schema, table, columns)
-        rows = copy_table(src, dst, schema, table, columns, target)
-        print(f"{schema}.{table} -> raw.{schema}_{table}: {rows} linhas")
+        tables = list_tables(src)
+        total = 0
+        for schema, table in tables:
+            columns = list_columns(src, schema, table)
+            target = recreate_raw_table(dst, schema, table, columns)
+            loaded = copy_table(src, dst, schema, table, columns, target)
+            expected = count_rows(src, sql.Identifier(schema, table))
+            if loaded != expected:
+                raise RuntimeError(
+                    f"{schema}.{table}: {expected} linhas na origem, {loaded} no raw"
+                )
+            source_name = f"{schema}.{table}"
+            print(f"  {source_name:<28} -> raw.{schema}_{table}: {loaded:>6} linhas")
+            total += loaded
+
+    elapsed = time.perf_counter() - start
+    print(f"\n{len(tables)} tabelas, {total} linhas carregadas em {elapsed:.1f}s")
 
 
 if __name__ == "__main__":
