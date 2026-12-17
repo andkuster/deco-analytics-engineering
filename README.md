@@ -186,6 +186,8 @@ deco-analytics-engineering/
 │   └── postgres/
 │       └── init/            # scripts executados na primeira subida do banco
 ├── load-postgres.sql        # cria e popula o banco de produção simulado
+├── ingestion/               # extração e carga de deco_prod para deco_dw.raw
+├── requirements.txt         # dependências Python
 ├── .env.example             # modelo das variáveis de ambiente (copiar para .env)
 ├── docker-compose.yml
 ├── airflow/
@@ -208,6 +210,7 @@ deco-analytics-engineering/
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (no Windows, com WSL 2)
 - Cliente `psql` (vem com a instalação do PostgreSQL)
+- Python 3.11 (para o script de ingestão)
 
 ### 1. Subir o ambiente
 
@@ -251,7 +254,22 @@ O script recria os cinco schemas (`crm`, `erp_a`, `erp_b`, `fin`, `support`), ca
 
 O script é idempotente: pode ser executado de novo a qualquer momento e o resultado é sempre o mesmo.
 
+### 3. Ingestão para o `deco_dw`
+
+Com o `deco_prod` carregado, crie o ambiente Python e rode a ingestão a partir da raiz do repositório:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows (PowerShell): .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+python ingestion/extract_load.py
+```
+
+O script copia as 20 tabelas do `deco_prod` para o schema `raw` do `deco_dw` (ex.: `crm.account` → `raw.crm_account`), sem transformar os dados, e acrescenta as colunas `_loaded_at` e `_source`. A carga é completa, idempotente e roda numa única transação: ou todas as tabelas são carregadas, ou nada muda. Os detalhes estão em [`ingestion/README.md`](ingestion/README.md), e o motivo da abordagem no [ADR-002](docs/adr/0002-arquitetura-de-ingestao.md).
+
 ## Documentação
 
 - [`docs/dicionario_de_dados.md`](docs/dicionario_de_dados.md): todas as tabelas e colunas dos sistemas de origem.
 - [`docs/desafios_de_dados.md`](docs/desafios_de_dados.md): os tipos de problema que o projeto precisa enfrentar.
+- [`ingestion/README.md`](ingestion/README.md): como funciona o script de ingestão para a camada raw.
