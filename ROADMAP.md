@@ -35,7 +35,7 @@ Recursos recomendados: 4 GB de RAM livres para o Docker (exigência do Airflow) 
 - [x] **DECO-005**: carga dos sistemas de origem em `deco_prod` via `load-postgres.sql`
 
 ## Fase 2: ingestão
-- [ ] **DECO-006**: extração e carga completa de `deco_prod` para `deco_dw.raw`, com metadados de carga (`_loaded_at`, `_source`)
+- [x] **DECO-006**: extração e carga completa de `deco_prod` para `deco_dw.raw`, com metadados de carga (`_loaded_at`, `_source`)
 
 ## Fase 3: Airflow
 - [ ] **DECO-007**: Airflow no `docker-compose`
