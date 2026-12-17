@@ -1,6 +1,6 @@
 # ADR-002: Ingestão para a camada raw com script Python
 
-- **Status:** Proposto
+- **Status:** Aceito
 - **Data:** 2026-12-15
 - **Ticket:** DECO-006
 
