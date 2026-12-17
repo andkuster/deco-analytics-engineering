@@ -9,6 +9,7 @@ import os
 
 import psycopg
 from dotenv import load_dotenv
+from psycopg import sql
 
 SOURCE_DB = "deco_prod"
 TARGET_DB = "deco_dw"
@@ -38,18 +39,31 @@ def list_tables(conn: psycopg.Connection) -> list[tuple[str, str]]:
     return conn.execute(query, (SOURCE_SCHEMAS,)).fetchall()
 
 
+def list_columns(conn: psycopg.Connection, schema: str, table: str) -> list[tuple[str, str]]:
+    """Lista as colunas de uma tabela com o tipo exato, na ordem da origem."""
+    query = """
+        SELECT a.attname, format_type(a.atttypid, a.atttypmod)
+        FROM pg_catalog.pg_attribute AS a
+        WHERE a.attrelid = %s::regclass
+          AND a.attnum > 0
+          AND NOT a.attisdropped
+        ORDER BY a.attnum
+    """
+    qualified_name = sql.Identifier(schema, table).as_string(conn)
+    return conn.execute(query, (qualified_name,)).fetchall()
+
+
 def main() -> None:
     load_dotenv()
 
     with connect(SOURCE_DB) as src:
         tables = list_tables(src)
-
-    with connect(TARGET_DB):
-        print(f"Conexão com {TARGET_DB}: ok")
-
-    print(f"{len(tables)} tabelas encontradas em {SOURCE_DB}:")
-    for schema, table in tables:
-        print(f"  {schema}.{table}")
+        print(f"{len(tables)} tabelas encontradas em {SOURCE_DB}:")
+        for schema, table in tables:
+            columns = list_columns(src, schema, table)
+            print(f"\n{schema}.{table} ({len(columns)} colunas)")
+            for name, data_type in columns:
+                print(f"  {name}: {data_type}")
 
 
 if __name__ == "__main__":
